@@ -1,0 +1,35 @@
+{
+    "name": "feed-processor",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "KAFKAJS_NO_PARTITIONER_WARNING=1 node --import=tsx src/main.ts",
+        "build": "tsc -p tsconfig.json",
+        "prettier": "prettier --write \"src/**/*.ts\"",
+        "lint": "eslint .",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "commander": "^15.1.0",
+        "config": "^5.0.1",
+        "csv-parse": "^7.0.3",
+        "dotenv": "^18.0.10",
+        "kafkajs": "^2.2.4",
+        "winston": "^3.19.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.5",
+        "@types/config": "^3.3.5",
+        "@types/node": "^26.6.6",
+        "@vitest/eslint-plugin": "^1.6.28",
+        "clinic": "^13.0.0",
+        "eslint": "^9.39.5",
+        "jiti": "^2.7.0",
+        "prettier": "^3.10.1",
+        "tsx": "^4.23.15",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.72.2",
+        "vitest": "^4.1.12"
+    }
+}
