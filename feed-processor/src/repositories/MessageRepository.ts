@@ -16,7 +16,7 @@ export default class MessageRepository {
             const batch: ProducerBatch = {
                 topicMessages: [topicMessages],
             };
-            await kafkaProducer.producer.sendBatch(batch);
+            return await kafkaProducer.producer.sendBatch(batch);
         }
     }
 }

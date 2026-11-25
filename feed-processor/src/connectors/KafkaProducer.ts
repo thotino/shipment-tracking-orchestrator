@@ -6,17 +6,17 @@ export default class KafkaProducer {
         this.#client = new Kafka({
             clientId: "shipment-tracking-producer",
             brokers: ["localhost:9092"],
-            logLevel: logLevel.DEBUG
+            logLevel: logLevel.DEBUG,
         });
-        this.#producer = this.#client.producer()
+        this.#producer = this.#client.producer();
     }
     get producer() {
         return this.#producer;
     }
     async connect() {
-        await this.#producer.connect()
+        await this.#producer.connect();
     }
     async close() {
-        await this.#producer.disconnect()
+        await this.#producer.disconnect();
     }
 }
