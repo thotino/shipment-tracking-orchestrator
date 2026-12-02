@@ -8,7 +8,7 @@ export default class IndexMessageService {
             mapping: null,
             settings: null,
         });
-        const messagesGen = TrackingMessageRepository.start();
+        const messagesGen = TrackingMessageRepository.start(controller.signal);
         for await (const messagesBatch of messagesGen) {
             await TrackingIndexRepository.bulkIndex(
                 indexName,

@@ -42,6 +42,7 @@ export default class TrackingIndexRepository {
         indexName: string,
         documents: ShipmentTrackingMessage[],
     ) {
+        if (documents.length === 0) return;
         const response = await trackingStoreConnector.client.bulk({
             index: indexName,
             body: documents.flatMap(doc => [
