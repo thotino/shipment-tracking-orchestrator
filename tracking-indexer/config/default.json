@@ -1,0 +1,11 @@
+{
+    "kafka": {
+        "clientId": "tracking-indexer",
+        "brokers": ["localhost:9092"],
+        "groupId": "tracking-indexer",
+        "topic": "shipment-tracking"
+    },
+    "elasticsearch": {
+        "node": "http://localhost:9200"
+    }
+}
