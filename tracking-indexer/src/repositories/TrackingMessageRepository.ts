@@ -1,31 +1,38 @@
-import { RdKafka, TopicPartitionOffset } from "@confluentinc/kafka-javascript";
+import { RdKafka } from "@confluentinc/kafka-javascript";
 import { kafkaConsumerConnector } from "../connectors";
+import { logger } from "../logger";
 
 export default class TrackingMessageRepository {
     static #treatBatch(messages: RdKafka.Message[]) {
-        const formattedMessages = messages
-            .filter(msg => msg.value != null)
-            .map(msg => {
-                return JSON.parse(msg.value.toString());
-            });
+        const formattedMessages = [];
         const positions: Map<string, number[]> = new Map();
         for (const msg of messages) {
             const key = `${msg.topic}/${msg.partition}`;
             const offsets = positions.get(key) ?? [];
             offsets.push(msg.offset);
             positions.set(key, offsets);
+            if (msg.value != null) {
+                try {
+                    formattedMessages.push(JSON.parse(msg.value.toString()));
+                } catch (error) {
+                    logger.error(error);
+                    continue;
+                }
+            }
         }
         return { documents: formattedMessages, positions };
     }
     static async ackBatch(positions: Map<string, number[]>) {
+        const offsets: RdKafka.TopicPartitionOffset[] = [];
         for (const [key, values] of positions.entries()) {
-            const offsets: RdKafka.TopicPartitionOffset[] = values.map(val => ({
+            const maxOffset = Math.max(...values);
+            offsets.push({
                 topic: key.split("/")[0],
                 partition: parseInt(key.split("/")[1]),
-                offset: val
-            }));
-            await kafkaConsumerConnector.commit(offsets);
+                offset: maxOffset + 1,
+            });
         }
+        await kafkaConsumerConnector.commit(offsets);
     }
     static async *start(signal?: AbortSignal) {
         for await (const messagesBatch of kafkaConsumerConnector.batches(
