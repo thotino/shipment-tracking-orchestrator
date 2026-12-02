@@ -1,10 +1,10 @@
 import { TopicMessages, ProducerBatch } from "kafkajs";
 import { kafkaProducer } from "../connectors";
-import { TrackingMessage } from "../types";
+import { ShipmentTrackingMessage } from "../types/tracking-messages";
 import { batchify } from "../utils";
 
 export default class MessageRepository {
-    static async produce(messages: AsyncIterable<TrackingMessage>) {
+    static async produce(messages: AsyncIterable<ShipmentTrackingMessage>) {
         for await (const messagesBatch of batchify(messages)) {
             const formattedMessages = messagesBatch.map(message => {
                 return { key: message.id, value: JSON.stringify(message) };
