@@ -1,0 +1,34 @@
+# Dependencies
+/node_modules
+
+# Build output
+/dist
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local configuration
+/config/local.*
+/config/local-*.*
+/config/*.local.*
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# Diagnostics (clinic)
+.clinic/
+*.clinic-*
+
+# Test coverage
+/coverage
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
