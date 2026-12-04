@@ -1,8 +1,19 @@
 import { BaseConnectorInterface } from "../types/connector";
-import { RdKafka, SubscribeTopicList } from "@confluentinc/kafka-javascript";
+import { RdKafka } from "@confluentinc/kafka-javascript";
+class ConsumptionNotPrepared extends Error {
+    /**
+     *
+     */
+    constructor() {
+        super("ERR_CONSUMPTION_NOT_PREPARED");
+    }
+}
 export default class KafkaConsumerConnector implements BaseConnectorInterface {
     readonly consumer: RdKafka.KafkaConsumer;
-    #topics: SubscribeTopicList = ["shipment-tracking"];
+    #topic: string = "shipment-tracking";
+    #isPrepared: boolean = false;
+    #targets: Map<number, number> = new Map();
+    #progress: Map<number, number> = new Map();
 
     constructor() {
         this.consumer = new RdKafka.KafkaConsumer({
@@ -19,7 +30,6 @@ export default class KafkaConsumerConnector implements BaseConnectorInterface {
                 err != null ? reject(err) : resolve(),
             );
         });
-        this.consumer.subscribe(this.#topics);
     }
 
     async close() {
@@ -30,6 +40,12 @@ export default class KafkaConsumerConnector implements BaseConnectorInterface {
         });
     }
 
+    #clearPartitionOffsetMaps() {
+        this.#targets.clear();
+        this.#progress.clear();
+        this.#isPrepared = false;
+    }
+
     #consumeBatch(size: number): Promise<RdKafka.Message[]> {
         return new Promise((resolve, reject) => {
             this.consumer.consume(size, (err, messages) =>
@@ -37,17 +53,75 @@ export default class KafkaConsumerConnector implements BaseConnectorInterface {
             );
         });
     }
-    commit(offsets: RdKafka.TopicPartitionOffset[]): Promise<void> {
-        return new Promise((resolve, reject) => {
-            this.consumer.commitCb(offsets, err =>
-                err != null ? reject(err) : resolve(),
+    ack(offsets: RdKafka.TopicPartitionOffset[]) {
+        for (const offset of offsets) {
+            const curPartition = offset.partition;
+            this.#progress.set(
+                curPartition,
+                Math.max(offset.offset, this.#progress.get(curPartition) ?? 0),
             );
-        });
+        }
     }
     async *batches(size: number, signal?: AbortSignal) {
-        while (!signal?.aborted) {
+        if (!this.#isPrepared) {
+            throw new ConsumptionNotPrepared();
+        }
+        while (!signal?.aborted && !this.isDrained()) {
             const messages = await this.#consumeBatch(size);
             if (messages.length > 0) yield messages;
         }
+    }
+
+    async prepareSnapshot() {
+        this.#clearPartitionOffsetMaps();
+        const topicMetadata: RdKafka.TopicMetadata = await new Promise(
+            (resolve, reject) => {
+                this.consumer.getMetadata(
+                    { topic: this.#topic },
+                    (err, data) =>
+                        err != null ? reject(err) : resolve(data.topics[0]),
+                );
+            },
+        );
+        if (
+            topicMetadata == null ||
+            topicMetadata.name !== this.#topic ||
+            topicMetadata.partitions.length === 0
+        ) {
+            throw new Error("FAILED_TO_GET_TOPIC");
+        }
+        const assignments: RdKafka.Assignment[] = await Promise.all(
+            topicMetadata.partitions.map(async partitionMetadata => {
+                const { lowOffset, highOffset }: RdKafka.WatermarkOffsets =
+                    await new Promise((resolve, reject) =>
+                        this.consumer.queryWatermarkOffsets(
+                            topicMetadata.name,
+                            partitionMetadata.id,
+                            (err, offsets) =>
+                                err != null ? reject(err) : resolve(offsets),
+                        ),
+                    );
+                this.#targets.set(partitionMetadata.id, highOffset);
+                this.#progress.set(partitionMetadata.id, lowOffset);
+                return {
+                    topic: topicMetadata.name,
+                    partition: partitionMetadata.id,
+                    offset: lowOffset,
+                };
+            }),
+        );
+        this.consumer.assign(assignments);
+        this.#isPrepared = true;
+    }
+    isDrained() {
+        return Array.from(this.#targets.entries()).every(
+            ([partitionId, targetOffset]) => {
+                if (!this.#progress.has(partitionId)) {
+                    return false;
+                }
+                const offset = this.#progress.get(partitionId)!;
+                return offset >= targetOffset;
+            },
+        );
     }
 }
