@@ -22,7 +22,7 @@ export default class TrackingMessageRepository {
         }
         return { documents: formattedMessages, positions };
     }
-    static async ackBatch(positions: Map<string, number[]>) {
+    static ackBatch(positions: Map<string, number[]>) {
         const offsets: RdKafka.TopicPartitionOffset[] = [];
         for (const [key, values] of positions.entries()) {
             const maxOffset = Math.max(...values);
@@ -32,7 +32,13 @@ export default class TrackingMessageRepository {
                 offset: maxOffset + 1,
             });
         }
-        await kafkaConsumerConnector.commit(offsets);
+        kafkaConsumerConnector.ack(offsets);
+    }
+    static async prepareSnapshot() {
+        return await kafkaConsumerConnector.prepareSnapshot();
+    }
+    static isComplete() {
+        return kafkaConsumerConnector.isDrained();
     }
     static async *start(signal?: AbortSignal) {
         for await (const messagesBatch of kafkaConsumerConnector.batches(
