@@ -34,7 +34,7 @@ export default class TrackingMessageRepository {
         }
         kafkaConsumerConnector.ack(offsets);
     }
-    static async prepareSnapshot() {
+    static async prepare() {
         return await kafkaConsumerConnector.prepareSnapshot();
     }
     static isComplete() {

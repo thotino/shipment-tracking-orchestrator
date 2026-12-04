@@ -74,12 +74,18 @@ export default class KafkaConsumerConnector implements BaseConnectorInterface {
 
     async prepareSnapshot() {
         this.#clearPartitionOffsetMaps();
-        const topicMetadata: RdKafka.TopicMetadata = await new Promise(
+        const topicMetadata: RdKafka.TopicMetadata | null = await new Promise(
             (resolve, reject) => {
                 this.consumer.getMetadata(
                     { topic: this.#topic },
                     (err, data) =>
-                        err != null ? reject(err) : resolve(data.topics[0]),
+                        err != null
+                            ? reject(err)
+                            : resolve(
+                                  data.topics.find(
+                                      topic => topic.name === this.#topic,
+                                  ) ?? null,
+                              ),
                 );
             },
         );
