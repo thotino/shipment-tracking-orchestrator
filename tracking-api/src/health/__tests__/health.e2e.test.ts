@@ -2,7 +2,7 @@ import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { AppModule } from "../AppModule.js";
+import { AppModule } from "../../AppModule";
 
 describe("GET /health (e2e)", () => {
     let app: INestApplication;

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
-import { HealthController } from "./controllers/HealthController.js";
-import { HealthService } from "./services/HealthService.js";
+import { HealthController } from "./health/controllers/HealthController";
+import { HealthService } from "./health/services/HealthService";
 
 @Module({
     controllers: [HealthController],
