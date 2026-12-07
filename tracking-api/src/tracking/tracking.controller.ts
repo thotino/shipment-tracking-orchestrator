@@ -1,34 +1,36 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { TrackingService } from './tracking.service.js';
-import { CreateTrackingDto } from './dto/create-tracking.dto.js';
-import { UpdateTrackingDto } from './dto/update-tracking.dto.js';
+import {
+    Controller,
+    Get,
+    Post,
+    Body,
+    Patch,
+    Param,
+    Delete,
+    Query,
+    NotFoundException,
+} from "@nestjs/common";
+import { TrackingNotFoundError, TrackingService } from "./tracking.service";
+import { CreateTrackingDto } from "./dto/create-tracking.dto";
+import { UpdateTrackingDto } from "./dto/update-tracking.dto";
 
-@Controller('tracking')
+@Controller("tracking")
 export class TrackingController {
-  constructor(private readonly trackingService: TrackingService) {}
+    constructor(private readonly trackingService: TrackingService) {}
 
-  @Post()
-  create(@Body() createTrackingDto: CreateTrackingDto) {
-    return this.trackingService.create(createTrackingDto);
-  }
+    @Get()
+    findAll(@Query("from") from: string) {
+        return this.trackingService.findAll();
+    }
 
-  @Get()
-  findAll() {
-    return this.trackingService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.trackingService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTrackingDto: UpdateTrackingDto) {
-    return this.trackingService.update(+id, updateTrackingDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.trackingService.remove(+id);
-  }
+    @Get(":id")
+    async findOne(@Param("id") id: string) {
+        try {
+            return await this.trackingService.findOne(id);
+        } catch (error) {
+            if (error instanceof TrackingNotFoundError) {
+                throw new NotFoundException(error);
+            }
+            throw error;
+        }
+    }
 }

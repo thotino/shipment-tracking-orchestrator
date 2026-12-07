@@ -1,26 +1,28 @@
-import { Injectable } from '@nestjs/common';
-import { CreateTrackingDto } from './dto/create-tracking.dto.js';
-import { UpdateTrackingDto } from './dto/update-tracking.dto.js';
-
+import { Injectable } from "@nestjs/common";
+import { TrackingRepository } from "./repositories/tracking.repository";
+export class TrackingNotFoundError extends Error {
+    code: string = "TRACKING_NOT_FOUND_ERROR";
+    value: { id: string };
+    constructor(id: string) {
+        super("The tracking instance is not found");
+        this.value = { id };
+    }
+}
 @Injectable()
 export class TrackingService {
-  create(createTrackingDto: CreateTrackingDto) {
-    return 'This action adds a new tracking';
-  }
+    /**
+     *
+     */
+    constructor(private readonly trackingRepository: TrackingRepository) {}
+    findAll() {
+        return `This action returns all tracking`;
+    }
 
-  findAll() {
-    return `This action returns all tracking`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} tracking`;
-  }
-
-  update(id: number, updateTrackingDto: UpdateTrackingDto) {
-    return `This action updates a #${id} tracking`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} tracking`;
-  }
+    async findOne(id: string) {
+        const track = await this.trackingRepository.findById(id);
+        if (track == null) {
+            throw new TrackingNotFoundError(id);
+        }
+        return track;
+    }
 }
