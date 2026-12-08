@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TrackingService } from "./tracking.service";
-import { TrackingController } from "./tracking.controller";
+import { TrackingController } from "./controllers/tracking.controller";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TrackingRepository } from "./repositories/tracking.repository";
 import TrackingStoreConnector from "./connectors/TrackingStoreConnector";
