@@ -5,5 +5,6 @@ export default defineConfig({
         clearMocks: true,
         mockReset: true,
         restoreMocks: true,
+        include: ["src/**/*.{test.spec}.ts"]
     },
 });
