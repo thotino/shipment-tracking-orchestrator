@@ -1,0 +1,12 @@
+# Liste blanche : on exclut tout, puis on n'autorise que le nécessaire au build
+*
+
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+
+# Tests exclus (lancés par la CI, et non compilés : cf. tsconfig "exclude")
+src/**/__tests__
+src/**/*.test.ts
+src/**/*.spec.ts
