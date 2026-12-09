@@ -13,7 +13,11 @@ import {
 } from "../dto/get-tracking.dto";
 import { SearchTrackingRequest } from "../repositories/tracking.repository";
 import type { Response } from "express";
-
+function buildContentRange(offset: number, itemsLength: number, total: number) {
+    return itemsLength === 0
+        ? `*/${total}`
+        : `${offset}-${Math.max(offset + itemsLength - 1, 0)}/${total}`;
+}
 @Controller("tracking")
 export class TrackingController {
     constructor(private readonly trackingService: TrackingService) {}
@@ -23,16 +27,12 @@ export class TrackingController {
         @Query() query: SearchTrackingQueryDto,
         @Res({ passthrough: true }) res: Response,
     ) {
-        const searchRequest: SearchTrackingRequest = {
-            from: query.offset,
-            size: query.limit,
-            keywords: query.q,
-        };
+        const searchRequest: SearchTrackingRequest = query.toSearchRequest();
         const { total, items } =
             await this.trackingService.findAll(searchRequest);
         res.setHeader(
             "content-range",
-            `items ${query.offset}-${Math.max(query.offset + items.length - 1, 0)}/${total}`,
+            `items ${buildContentRange(query.offset, items.length, total)}`,
         );
         return items;
     }

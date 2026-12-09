@@ -8,28 +8,43 @@ import {
     IsNotEmpty,
     MaxLength,
 } from "class-validator";
+import { SearchTrackingRequest } from "../repositories/tracking.repository";
 
 export class SearchTrackingQueryDto {
     @IsString()
     @IsOptional()
     @MaxLength(256)
-    @Transform(({ value }) =>
-        typeof value === "string" ? value.trim() : value,
-    )
-    declare q: string;
+    @Transform(({ value }) => {
+        if (typeof value === "string") {
+            const trimmedValue = value.trim();
+            if (trimmedValue.length === 0) return null;
+            return trimmedValue;
+        }
+        return value;
+    })
+    declare q?: string;
 
     @Type(() => Number)
     @IsOptional()
     @IsInt()
     @Min(0)
-    declare offset: number;
+    offset: number = 0;
 
     @Type(() => Number)
     @IsOptional()
     @IsInt()
     @Min(1)
     @Max(100)
-    declare limit: number;
+    limit: number = 20;
+
+    toSearchRequest() {
+        const searchRequest: SearchTrackingRequest = {
+            from: this.offset,
+            size: this.limit,
+            keywords: this.q,
+        };
+        return searchRequest;
+    }
 }
 
 export class TrackingIdParamDto {

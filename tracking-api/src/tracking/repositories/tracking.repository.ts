@@ -5,7 +5,7 @@ import { type ITracking, Tracking } from "../entities/tracking.entity";
 import { SearchTotalHits } from "@elastic/elasticsearch/lib/api/types";
 const INDEX_ALIAS = "latest-shipment-tracking";
 export type SearchTrackingRequest = {
-    keywords?: string;
+    keywords?: string | null;
     from: number;
     size: number;
 };
@@ -18,7 +18,7 @@ export class TrackingRepository {
                 index: INDEX_ALIAS,
                 id,
             });
-            return Tracking.from(res) ?? null;
+            return Tracking.from(res);
         } catch (error) {
             if (
                 error instanceof errors.ResponseError &&
