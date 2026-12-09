@@ -1,0 +1,11 @@
+*
+
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+!config/
+
+src/**/__tests__
+src/**/*.test.ts
+src/**/*.spec.ts

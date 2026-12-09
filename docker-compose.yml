@@ -72,7 +72,23 @@ services:
       timeout: 3s
       start_period: 10s
       retries: 3
-      
+
+  feed-processor:
+    build: ./feed-processor
+    restart: "no"
+    depends_on:
+      init-topic:
+        condition: service_completed_successfully
+
+  tracking-indexer:
+    build: ./tracking-indexer
+    restart: "no"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      feed-processor:
+        condition: service_completed_successfully
+
 volumes:
   esdata:
   kafkadata:
