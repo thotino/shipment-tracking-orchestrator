@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --ignore-scripts --no-audit --no-fund
 
 # Sources et configuration de compilation
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
 
 # Build (tsc + tsc-alias), puis on ne garde que les dépendances de production
