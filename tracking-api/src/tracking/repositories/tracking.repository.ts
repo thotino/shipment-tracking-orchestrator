@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import TrackingStoreConnector from "../connectors/TrackingStoreConnector";
+import TrackingStoreConnector from "../../connectors/TrackingStoreConnector";
 import { errors } from "@elastic/elasticsearch";
 import { type ITracking, Tracking } from "../entities/tracking.entity";
 import { SearchTotalHits } from "@elastic/elasticsearch/lib/api/types";
@@ -44,6 +44,7 @@ export class TrackingRepository {
                           },
                       }
                     : { match_all: {} },
+            sort: [{ _score: { order: "desc" } }, { _id: "asc" }],
         });
         return {
             total: (res.hits.total as SearchTotalHits)?.value ?? 0,

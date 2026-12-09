@@ -1,10 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import {
-    TrackingRepository,
-} from "./repositories/tracking.repository";
-import { TrackingNotFoundError } from "./errors/TrackingNotFoundError";
-import type { SearchTrackingRequest } from "../types/search-tracking";
-
+import { TrackingRepository } from "../repositories/tracking.repository";
+import { TrackingNotFoundError } from "../errors/TrackingNotFoundError";
+import type { SearchTrackingRequest } from "../../types/search-tracking";
+// type TrackingPage = {total: number, items: Tracking[]}
 @Injectable()
 export class TrackingService {
     constructor(private readonly trackingRepository: TrackingRepository) {}
