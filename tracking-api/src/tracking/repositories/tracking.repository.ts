@@ -44,7 +44,7 @@ export class TrackingRepository {
                           },
                       }
                     : { match_all: {} },
-            sort: [{ _score: { order: "desc" } }, { _id: "asc" }],
+            sort: [{ _score: { order: "desc" } }],
         });
         return {
             total: (res.hits.total as SearchTotalHits)?.value ?? 0,
