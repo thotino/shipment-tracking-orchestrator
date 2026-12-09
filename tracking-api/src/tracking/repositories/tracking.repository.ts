@@ -3,12 +3,9 @@ import TrackingStoreConnector from "../connectors/TrackingStoreConnector";
 import { errors } from "@elastic/elasticsearch";
 import { type ITracking, Tracking } from "../entities/tracking.entity";
 import { SearchTotalHits } from "@elastic/elasticsearch/lib/api/types";
+import type { SearchTrackingRequest } from "../../types/search-tracking";
 const INDEX_ALIAS = "latest-shipment-tracking";
-export type SearchTrackingRequest = {
-    keywords?: string | null;
-    from: number;
-    size: number;
-};
+
 @Injectable()
 export class TrackingRepository {
     constructor(private readonly trackingStore: TrackingStoreConnector) {}

@@ -8,7 +8,7 @@ import {
     IsNotEmpty,
     MaxLength,
 } from "class-validator";
-import { SearchTrackingRequest } from "../repositories/tracking.repository";
+import type { SearchTrackingRequest } from "../../types/search-tracking";
 
 export class SearchTrackingQueryDto {
     @IsString()
@@ -22,7 +22,7 @@ export class SearchTrackingQueryDto {
         }
         return value;
     })
-    declare q?: string;
+    declare q: string;
 
     @Type(() => Number)
     @IsOptional()

@@ -1,21 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import {
-    SearchTrackingRequest,
     TrackingRepository,
 } from "./repositories/tracking.repository";
-export class TrackingNotFoundError extends Error {
-    code: string = "TRACKING_NOT_FOUND_ERROR";
-    value: { id: string };
-    constructor(id: string) {
-        super("The tracking instance is not found");
-        this.value = { id };
-    }
-}
+import { TrackingNotFoundError } from "./errors/TrackingNotFoundError";
+import type { SearchTrackingRequest } from "../types/search-tracking";
+
 @Injectable()
 export class TrackingService {
-    /**
-     *
-     */
     constructor(private readonly trackingRepository: TrackingRepository) {}
     async findAll(searchRequest: SearchTrackingRequest) {
         return await this.trackingRepository.findAll(searchRequest);
