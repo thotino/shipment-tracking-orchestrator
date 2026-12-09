@@ -3,6 +3,8 @@ import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../../AppModule";
+import { ConnectorsModule } from "../../connectors/connectors.module";
+import { ConnectorsTestingModule } from "../../connectors/__tests__/connectors.testing-module";
 
 describe("GET /health (e2e)", () => {
     let app: INestApplication;
@@ -11,7 +13,10 @@ describe("GET /health (e2e)", () => {
     beforeAll(async () => {
         const moduleRef = await Test.createTestingModule({
             imports: [AppModule],
-        }).compile();
+        })
+            .overrideModule(ConnectorsModule)
+            .useModule(ConnectorsTestingModule)
+            .compile();
 
         app = moduleRef.createNestApplication({ logger: false });
         await app.listen(0);
