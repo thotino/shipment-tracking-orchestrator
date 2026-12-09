@@ -8,6 +8,12 @@ class ConsumptionNotPrepared extends Error {
         super("ERR_CONSUMPTION_NOT_PREPARED");
     }
 }
+
+export type TrackingBrokerConnectorParams = {
+    url: string;
+    topic: string;
+};
+
 export default class KafkaConsumerConnector implements BaseConnectorInterface {
     readonly consumer: RdKafka.KafkaConsumer;
     #topic: string = "shipment-tracking";
@@ -15,9 +21,10 @@ export default class KafkaConsumerConnector implements BaseConnectorInterface {
     #targets: Map<number, number> = new Map();
     #progress: Map<number, number> = new Map();
 
-    constructor() {
+    constructor(params: TrackingBrokerConnectorParams) {
+        this.#topic = params.topic;
         this.consumer = new RdKafka.KafkaConsumer({
-            "bootstrap.servers": "localhost:9092",
+            "bootstrap.servers": params.url,
             "enable.auto.commit": false,
             "auto.offset.reset": "earliest",
             "group.id": "shipment-tracking-consumer-group",
@@ -53,6 +60,7 @@ export default class KafkaConsumerConnector implements BaseConnectorInterface {
             );
         });
     }
+
     ack(offsets: RdKafka.TopicPartitionOffset[]) {
         for (const offset of offsets) {
             const curPartition = offset.partition;

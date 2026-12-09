@@ -1,11 +1,13 @@
 {
-    "kafka": {
-        "clientId": "tracking-indexer",
-        "brokers": ["localhost:9092"],
-        "groupId": "tracking-indexer",
-        "topic": "shipment-tracking"
-    },
-    "elasticsearch": {
-        "node": "http://localhost:9200"
+    "connectors": {
+        "trackingBroker": {
+            "clientId": "tracking-indexer",
+            "groupId": "tracking-indexer",
+            "url": "localhost:9092",
+            "topic": "shipment-tracking"
+        },
+        "trackingStore": {
+            "url": "http://localhost:9200"
+        }
     }
 }
