@@ -3,10 +3,10 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import type { Response } from "express";
 
-vi.mock("../../tracking.service");
+vi.mock("../../services/tracking.service");
 
 import { TrackingController } from "../tracking.controller";
-import { TrackingService } from "../../tracking.service";
+import { TrackingService } from "../../services/tracking.service";
 import type { TrackingRepository } from "../../repositories/tracking.repository";
 import {
     SearchTrackingQueryDto,

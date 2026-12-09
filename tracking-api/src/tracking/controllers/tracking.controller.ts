@@ -6,7 +6,7 @@ import {
     NotFoundException,
     Res,
 } from "@nestjs/common";
-import { TrackingService } from "../tracking.service";
+import { TrackingService } from "../services/tracking.service";
 import {
     SearchTrackingQueryDto,
     TrackingIdParamDto,
