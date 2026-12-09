@@ -6,13 +6,13 @@ import {
     NotFoundException,
     Res,
 } from "@nestjs/common";
-import { TrackingNotFoundError, TrackingService } from "../tracking.service";
+import { TrackingService } from "../tracking.service";
 import {
     SearchTrackingQueryDto,
     TrackingIdParamDto,
 } from "../dto/get-tracking.dto";
-import { SearchTrackingRequest } from "../repositories/tracking.repository";
 import type { Response } from "express";
+import { TrackingNotFoundError } from "../errors/TrackingNotFoundError";
 function buildContentRange(offset: number, itemsLength: number, total: number) {
     return itemsLength === 0
         ? `*/${total}`
@@ -27,7 +27,7 @@ export class TrackingController {
         @Query() query: SearchTrackingQueryDto,
         @Res({ passthrough: true }) res: Response,
     ) {
-        const searchRequest: SearchTrackingRequest = query.toSearchRequest();
+        const searchRequest = query.toSearchRequest();
         const { total, items } =
             await this.trackingService.findAll(searchRequest);
         res.setHeader(
@@ -43,7 +43,7 @@ export class TrackingController {
             return await this.trackingService.findOne(params.id);
         } catch (error) {
             if (error instanceof TrackingNotFoundError) {
-                throw new NotFoundException(error);
+                throw new NotFoundException(error.message, error.code);
             }
             throw error;
         }
