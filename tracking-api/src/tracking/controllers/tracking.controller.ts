@@ -7,8 +7,12 @@ import {
     Res,
 } from "@nestjs/common";
 import { TrackingNotFoundError, TrackingService } from "../tracking.service";
-import { GetTrackingDto } from "../dto/get-tracking.dto";
+import {
+    SearchTrackingQueryDto,
+    TrackingIdParamDto,
+} from "../dto/get-tracking.dto";
 import { SearchTrackingRequest } from "../repositories/tracking.repository";
+import type { Response } from "express";
 
 @Controller("tracking")
 export class TrackingController {
@@ -16,7 +20,7 @@ export class TrackingController {
 
     @Get()
     async findAll(
-        @Query() query: GetTrackingDto,
+        @Query() query: SearchTrackingQueryDto,
         @Res({ passthrough: true }) res: Response,
     ) {
         const searchRequest: SearchTrackingRequest = {
@@ -34,9 +38,9 @@ export class TrackingController {
     }
 
     @Get(":id")
-    async findOne(@Param("id") id: string) {
+    async findOne(@Param() params: TrackingIdParamDto) {
         try {
-            return await this.trackingService.findOne(id);
+            return await this.trackingService.findOne(params.id);
         } catch (error) {
             if (error instanceof TrackingNotFoundError) {
                 throw new NotFoundException(error);

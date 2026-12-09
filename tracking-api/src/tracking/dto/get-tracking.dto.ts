@@ -1,9 +1,21 @@
-import { Type } from "class-transformer";
-import { IsInt, IsString, IsOptional, Max, Min } from "class-validator";
+import { Transform, Type } from "class-transformer";
+import {
+    IsInt,
+    IsString,
+    IsOptional,
+    Max,
+    Min,
+    IsNotEmpty,
+    MaxLength,
+} from "class-validator";
 
-export class GetTrackingDto {
+export class SearchTrackingQueryDto {
     @IsString()
     @IsOptional()
+    @MaxLength(256)
+    @Transform(({ value }) =>
+        typeof value === "string" ? value.trim() : value,
+    )
     declare q: string;
 
     @Type(() => Number)
@@ -18,4 +30,10 @@ export class GetTrackingDto {
     @Min(1)
     @Max(100)
     declare limit: number;
+}
+
+export class TrackingIdParamDto {
+    @IsString()
+    @IsNotEmpty()
+    declare id: string;
 }

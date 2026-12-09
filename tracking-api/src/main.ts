@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { Logger } from "@nestjs/common";
+import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./AppModule.js";
 
@@ -15,6 +15,13 @@ const resolvePort = (value: string | undefined): number => {
 async function bootstrap(): Promise<void> {
     const app = await NestFactory.create(AppModule);
     app.enableShutdownHooks();
+    app.useGlobalPipes(
+        new ValidationPipe({
+            transform: true,
+            whitelist: true,
+            forbidNonWhitelisted: true,
+        }),
+    );
 
     const port = resolvePort(process.env.PORT);
     await app.listen(port);
