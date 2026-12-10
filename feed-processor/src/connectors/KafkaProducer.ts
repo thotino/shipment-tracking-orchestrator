@@ -3,7 +3,7 @@ import { Kafka, logLevel, Producer } from "kafkajs";
 export type TrackingBrokerConnectorParams = {
     url: string;
     topic: string;
-}
+};
 
 export default class KafkaProducer {
     #client: Kafka;

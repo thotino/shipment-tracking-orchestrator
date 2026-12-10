@@ -9,4 +9,5 @@ export interface ShipmentTrackingMessage {
     id: string;
     [k: string]: unknown;
 }
-export type ShipmentTrackingMessageForIndexation = EventEnvelope<ShipmentTrackingMessage>
+export type ShipmentTrackingMessageForIndexation =
+    EventEnvelope<ShipmentTrackingMessage>;
