@@ -1,11 +1,17 @@
 import { Kafka, logLevel, Producer } from "kafkajs";
+
+export type TrackingBrokerConnectorParams = {
+    url: string;
+    topic: string;
+}
+
 export default class KafkaProducer {
     #client: Kafka;
     #producer: Producer;
-    constructor() {
+    constructor(params: TrackingBrokerConnectorParams) {
         this.#client = new Kafka({
             clientId: "shipment-tracking-producer",
-            brokers: ["localhost:9092"],
+            brokers: [params.url],
             logLevel: logLevel.DEBUG,
         });
         this.#producer = this.#client.producer();
