@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logger } from "../logger.js";
+import { logger } from "../logger";
 
 describe("logger", () => {
     it("defines the supported log levels", () => {
