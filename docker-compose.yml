@@ -75,6 +75,9 @@ services:
 
   feed-processor:
     build: ./feed-processor
+    environment:
+      TRACKING_BROKER_URL: broker:9092
+      TRACKING_BROKER_TOPIC_NAME: shipment-tracking
     restart: "no"
     depends_on:
       init-topic:
@@ -82,6 +85,9 @@ services:
 
   tracking-indexer:
     build: ./tracking-indexer
+    environment:
+      TRACKING_STORE_URL: http://elasticsearch:9200
+      TRACKING_BROKER_URL: broker:9092
     restart: "no"
     depends_on:
       elasticsearch:
