@@ -1,10 +1,10 @@
 {
     "connectors": {
-        "trackingBroker": {
+        "TrackingBroker": {
             "url": "TRACKING_BROKER_URL",
             "topic": "TRACKING_BROKER_TOPIC_NAME"
         },
-        "trackingStore": {
+        "TrackingStore": {
             "url": "TRACKING_STORE_URL"
         }
     }
